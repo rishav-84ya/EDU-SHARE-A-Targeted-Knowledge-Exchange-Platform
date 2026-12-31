@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="214" viewBox="0 0 1080 214" role="img" aria-label="The browser calls a Cloudflare Worker which routes API requests to a SQLite-backed Durable Object.">
+<style>
+@keyframes travel{from{transform:translateX(0)}to{transform:translateX(144px)}}@media(prefers-reduced-motion:no-preference){.packet{animation:travel 2s ease-in-out infinite alternate}.later{animation-delay:-.4s}}
+</style>
+<rect width="1080" height="214" rx="18" fill="#0d2251"/>
+<path d="M258 86H402M676 86H820" stroke="#5683ea" stroke-width="3" stroke-dasharray="7 7"/>
+<g fill="#ffcf62"><circle class="packet" cx="258" cy="86" r="7"/><circle class="packet later" cx="676" cy="86" r="7"/></g>
+<g fill="none" stroke="#ffd16b" stroke-width="5" stroke-linejoin="round">
+<rect x="112" y="47" width="76" height="55" rx="6"/><path d="M112 61H188M134 113H166M150 102V113M123 54H128"/>
+<path d="M522 104H512A19 19 0 0 1 508 66A30 30 0 0 1 566 73A16 16 0 0 1 568 104H558"/><path fill="#ffd16b" stroke="none" d="M552 63L522 93H537L529 119L560 84H544Z"/>
+<ellipse cx="930" cy="55" rx="33" ry="12"/><path d="M897 55V103C897 119 963 119 963 103V55M897 79C897 95 963 95 963 79"/>
+</g>
+<g text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" fill="#fffaf0" font-size="26"><text x="150" y="153">Browser</text><text x="540" y="153">Cloudflare Worker</text><text x="930" y="153">Durable Object</text>
+<g fill="#b9ceff" font-size="19" font-weight="400"><text x="150" y="182">Student or teacher</text><text x="540" y="182">Web assets and API</text><text x="930" y="182">SQLite storage</text></g></g></svg>

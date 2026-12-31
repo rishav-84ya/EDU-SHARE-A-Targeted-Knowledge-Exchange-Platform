@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 396" width="1200" height="396" role="img" aria-label="EDU-SHARE. One library, many campuses. Open the live project.">
+<defs>
+<linearGradient id="sky" x2="1" y2=".32"><stop stop-color="#081a42"/><stop offset=".6" stop-color="#112e79"/><stop offset="1" stop-color="#2356d5"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe48b"/><stop offset=".75" stop-color="#f87342"/></linearGradient>
+<pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M0 38V0H38" stroke="#aecbff" opacity=".14" fill="none"/></pattern>
+<path id="star" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12" fill="#fff2bf"/>
+<g id="tree"><path d="M0 8V-40" stroke="#071a43" stroke-width="5"/><path d="M0-109Q-32 5 0-10Q32 5 0-109" fill="#091d51"/><path d="M0-109Q19-22 0-10" fill="#244eb2"/></g>
+<g id="pillar"><path fill="#fff9e7" d="M0 0H24V7H20V83H24V90H0V83H4V7H0Z"/><path fill="#c4cff6" d="M14 7H20V83H14Z"/></g>
+<g id="wing"><path fill="#ff815b" d="M0 0H85V82H0Z"/><path fill="#0c2157" d="M-8 0L10-20H75L90 0Z"/><path stroke="#fff0d5" stroke-width="5" d="M-7 2H90M0 43H84"/><path stroke="#112b6e" stroke-width="13" d="M16 14V35M40 14V35M64 14V35M16 54V76M40 54V76M64 54V76"/></g>
+<g id="page"><path d="M0 0Q-71-68-246-36L-219 8Q-80-9 0 16" fill="#091d51"/><path d="M0 0Q-62-70-236-43L-211-5Q-72-21 0 12" fill="#9bb3ff"/><path d="M0 4Q-64-56-227-47L-191-83Q-40-84 0 4" fill="#fff7de"/><path d="M-207-54Q-80-63-14-7M-193-65Q-75-72-14-7" fill="none" stroke="#e5b58a" stroke-width="2"/></g>
+</defs>
+<style>
+@keyframes drift{50%{transform:translate(11px,-9px) rotate(4deg)}}@keyframes wink{50%{opacity:.25}}@keyframes trail{to{stroke-dashoffset:-120}}@keyframes rise{50%{transform:translateY(-10px)}}@media(prefers-reduced-motion:no-preference){.glint{animation:wink 3s ease-in-out infinite}.plane{animation:drift 4s ease-in-out infinite}.track{animation:trail 6s linear infinite}.rise{animation:rise 7s ease-in-out infinite}}
+</style>
+<rect width="1200" height="396" rx="20" fill="url(#sky)"/>
+<path d="M583 0H1180Q1200 0 1200 20V376Q1200 396 1180 396H583Z" fill="url(#grid)"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#fff9eb">
+<g transform="translate(64 51)"><path d="M0 0L17 7V28L0 21M38 0L21 7V28L38 21" fill="#ffbb53"/><use xlink:href="#star" x="19" y="-3"/></g>
+<text x="120" y="73" font-size="17" font-weight="bold" letter-spacing="4">CAMPUS LIBRARY</text>
+<text x="58" y="182" font-size="96" letter-spacing="-5" font-weight="900">EDU-SHARE</text>
+<text x="65" y="238" font-family="Georgia,serif" font-size="38" font-style="italic">One library. Many campuses.</text>
+<rect x="65" y="285" width="265" height="59" rx="29" fill="#ffce67"/>
+<text x="94" y="322" fill="#091d51" font-weight="bold" font-size="21">Open live project</text>
+<path d="M274 323L291 306M275 306H291V322" stroke="#091d51" stroke-width="3" fill="none"/>
+</g>
+<g class="rise"><circle cx="900" cy="201" r="140" fill="url(#sun)"/><circle cx="900" cy="201" r="153" fill="none" stroke="#ffdf9b" opacity=".45"/></g>
+<path class="track" d="M610 201Q629 124 732 127C862 138 826 40 784 80S880 190 1078 66" fill="none" stroke="#fffbdf" stroke-width="2.5" stroke-dasharray="7 8"/>
+<g transform="translate(1075 66)"><g class="plane"><path d="M-22-7L67-34L13 24L6 4Z" fill="#fff9df"/><path d="M6 4L67-34L-1 22Z" fill="#97bcff"/></g></g>
+<g class="glint"><use xlink:href="#star" x="694" y="64"/><use xlink:href="#star" x="1100" y="159"/><use xlink:href="#star" x="624" y="272"/></g>
+<use xlink:href="#star" x="1020" y="46"/><use xlink:href="#star" x="738" y="176"/>
+<use xlink:href="#wing" x="717" y="200"/><use xlink:href="#wing" x="998" y="200"/>
+<use xlink:href="#tree" x="703" y="286"/><use xlink:href="#tree" x="1094" y="286"/>
+<path fill="#0b276a" d="M798 175H1002V282H798Z"/>
+<path d="M776 184L900 118L1024 184Z" fill="#fff6de"/><path d="M804 177L900 128L996 177Z" fill="#204bc7"/><circle cx="900" cy="157" r="14" fill="#ffd166"/><path d="M900 147V157L906 162" stroke="#16337c" fill="none" stroke-width="3"/>
+<path fill="#ff815b" d="M880 277V235A20 20 0 0 1 920 235V277Z"/>
+<use xlink:href="#pillar" x="799" y="186"/><use xlink:href="#pillar" x="841" y="186"/><use xlink:href="#pillar" x="935" y="186"/><use xlink:href="#pillar" x="977" y="186"/>
+<path d="M788 280H1012M780 290H1020" stroke="#ffe5bc" stroke-width="8"/>
+<g transform="translate(900 359)"><use xlink:href="#page"/><use xlink:href="#page" transform="scale(-1 1)"/></g>
+</svg>

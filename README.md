@@ -1,10 +1,39 @@
-# EDU-SHARE
+[![EDU-SHARE — One library. Many campuses. Open the live project.](docs/campus.svg)](https://edushare.officialtips527.workers.dev/)
 
-A campus library for course notes, slides and assignments. Students can search by subject, save a file and follow a university for upload notifications. Teachers can publish several files together and remove their own materials.
+<p align="center">
+  <strong><a href="https://edushare.officialtips527.workers.dev/">Open live project ↗</a></strong> &nbsp; · &nbsp;
+  <a href="https://edushare.officialtips527.workers.dev/#register">Create an account</a> &nbsp; · &nbsp;
+  <a href="https://edushare.officialtips527.workers.dev/#login">Sign in</a> &nbsp; · &nbsp;
+  <a href="#run-on-cloudflare">Deploy your own</a>
+</p>
 
-![Campus library illustration](public/campus.webp)
+<p align="center">
+  <a href="https://github.com/rishav-84ya/EDU-SHARE-A-Targeted-Knowledge-Exchange-Platform/actions/workflows/checks.yml"><img src="https://github.com/rishav-84ya/EDU-SHARE-A-Targeted-Knowledge-Exchange-Platform/actions/workflows/checks.yml/badge.svg?branch=main" alt="EDU-SHARE automated checks"></a>
+</p>
 
-[Deployment target](https://edushare.officialtips527.workers.dev/) · [Service check](https://edushare.officialtips527.workers.dev/health) · [Automated checks](https://github.com/rishav-84ya/EDU-SHARE-A-Targeted-Knowledge-Exchange-Platform/actions)
+**EDU-SHARE** brings course materials from different campuses into one searchable library. A teacher can publish lecture notes once. Students can find them by subject or semester, preview the file and keep it on a personal reading list.
+
+## Take a tour
+
+[![Walkthrough of a teacher sharing binary search tree notes and a student finding and saving them](docs/tour.gif)](https://edushare.officialtips527.workers.dev/)
+
+*Recorded locally with sample accounts and materials. Select the walkthrough to open the live library.*
+
+| [Study as a student](https://edushare.officialtips527.workers.dev/#register) | [Share as a teacher](https://edushare.officialtips527.workers.dev/#register) |
+| --- | --- |
+| Filter by campus, department, course, subject or semester. | Add a department, course or subject for your campus. |
+| Preview PDFs and text files, download notes and save favorites. | Publish up to five files together, totaling up to 10 MiB. |
+| Follow a university to see new uploads on your dashboard. | Review uploads on your dashboard and remove your own files. |
+
+Choose **Student** or **Teacher** when you register. If your college is missing, select **My college is not listed** and enter its name. Roles and affiliations are self-declared.
+
+## How the live site works
+
+![Browser to Cloudflare Worker to SQLite-backed Durable Object](docs/flow.svg)
+
+The [Worker](worker.js) serves the [web interface](public/) and forwards API requests to a Durable Object. Its SQLite database stores the academic catalog, user accounts, saved items and uploaded files. The [PHP alternative](router.php) uses MariaDB and shares the same [queries](queries.json) and [integration tests](tests/app.test.mjs).
+
+[Check service health](https://edushare.officialtips527.workers.dev/health) · [View test runs](https://github.com/rishav-84ya/EDU-SHARE-A-Targeted-Knowledge-Exchange-Platform/actions) · [Report an issue](https://github.com/rishav-84ya/EDU-SHARE-A-Targeted-Knowledge-Exchange-Platform/issues)
 
 ## Run on Cloudflare
 
@@ -12,8 +41,7 @@ The Worker serves the interface and API together. Wrangler configures static ass
 
 1. Use Node.js 24. From the repository root run the commands below.
 2. Choose the Cloudflare account that owns the officialtips527 subdomain. Check that the edushare Worker is the intended target before deploying.
-3. Select Student or Teacher, enter your name, email and password and choose your college. Select “My college is not listed” to add a new one. Roles and affiliations are self-declared. Teachers can publish for their own campus and edit only catalog entries they create.
-4. Check /health for version 2 and teacherRegistration. Open /api/state to verify database initialization. Register a teacher, publish a small PDF and use a separate student session to save and download it.
+3. After deployment, check /health for version 2 and teacherRegistration. Open /api/state to verify database initialization. Register a teacher, publish a small PDF and use a separate student session to save and download it.
 
 ```sh
 npm ci
