@@ -27,6 +27,8 @@
 
 Choose **Student** or **Teacher** when you register. If your college is missing, select **My college is not listed** and enter its name. Roles and affiliations are self-declared.
 
+![Animated illustration of Campus exchange](docs/project-motion.svg)
+
 ## How the live site works
 
 ![Browser to Cloudflare Worker to SQLite-backed Durable Object](docs/flow.svg)
@@ -79,3 +81,11 @@ This server is for development. For hosting use HTTPS, a public-only document ro
 `npm test` starts a temporary local Worker and checks static files, access boundaries, registration, sign-in, uploads, favorites, notifications, downloads and ownership. The same suite accepts TEST_ORIGIN pointing to a disposable local PHP instance with seeded data. It creates test users and files. Never point it at real data.
 
 `npm run check` bundles the Worker and checks its bindings without publishing.
+
+---
+
+<p align="center">
+  <a href="https://github.com/rishav-84ya"><img src="https://raw.githubusercontent.com/rishav-84ya/rishav-84ya/main/art/rishav.png" width="54" height="54" alt="Rishav Chaurasiya pixel portrait"></a><br>
+  <strong>Rishav Chaurasiya</strong><br>
+  <a href="https://github.com/rishav-84ya">GitHub profile · @rishav-84ya</a> &nbsp; · &nbsp; <a href="https://github.com/rishav-84ya/EDU-SHARE-A-Targeted-Knowledge-Exchange-Platform">Repository</a> &nbsp; · &nbsp; <a href="https://github.com/rishav-84ya?tab=repositories">All projects</a>
+</p>
