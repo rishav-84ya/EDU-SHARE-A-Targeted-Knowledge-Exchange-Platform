@@ -30,7 +30,7 @@ function equal(a,b){
 export default {
  async fetch(req,env){
   const url=new URL(req.url),path=url.pathname
-  if(path==='/health')return json({service:'EDU-SHARE',version:2,storage:!!env.CAMPUS,teacherRegistration:!!env.TEACHER_CODE})
+  if(path==='/health')return json({service:'EDU-SHARE',version:2,storage:!!env.CAMPUS,teacherRegistration:true})
   if(path.startsWith('/api/')){
    if(!env.CAMPUS)return json({error:'Storage binding missing'},503)
    if(req.method==='POST'&&(req.headers.get('X-Edu')!=='1'||(req.headers.has('Origin')&&req.headers.get('Origin')!==url.origin)))
@@ -55,8 +55,13 @@ export class Campus extends DurableObject {
   this.one=(...a)=>this.rows(...a)[0]
   this.tx=fn=>ctx.storage.transactionSync(fn)
   this.run('CREATE TABLE IF NOT EXISTS versions(v INTEGER PRIMARY KEY)')
-  if(!this.one('SELECT v FROM versions WHERE v=1'))this.tx(()=>{
-    this.run(schema.schema);this.run(schema.seed);this.run('INSERT INTO versions VALUES(1)')
+  if(!this.one('SELECT v FROM versions WHERE v=2'))this.tx(()=>{
+    this.run(schema.schema)
+    if(!this.one('SELECT v FROM versions WHERE v=1')){
+     this.run(schema.seed)
+     this.run('INSERT INTO versions VALUES(1)')
+    }
+    this.run('INSERT INTO versions VALUES(2)')
   })
  }
  async fetch(req){
@@ -76,9 +81,9 @@ export class Campus extends DurableObject {
   const cookie=(val,ttl)=>({'Set-Cookie':'edu='+val+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+ttl+(url.protocol==='https:'?'; Secure':'')})
   if(req.method==='GET'){
    if(action==='state'){
-    const result={user:user||null,universities:rows(q.universities),teacherRegistration:!!this.env.TEACHER_CODE}
+    const result={user:user||null,universities:rows(q.universities),teacherRegistration:true}
     if(user)Object.assign(result,{departments:rows(q.departments),courses:rows(q.courses),subjects:rows(q.subjects),
-     materials:rows(q.materials,user.id),schools:rows(q.schools,user.id),teachers:rows(q.teachers),summary:one(q.summary),notices:rows(q.notices,user.id)})
+     owned:rows(q.owned,user.id),materials:rows(q.materials,user.id),schools:rows(q.schools,user.id),teachers:rows(q.teachers),summary:one(q.summary),notices:rows(q.notices,user.id)})
     return json(result)
    }
    check(user,'Sign in first',401)
@@ -110,10 +115,16 @@ export class Campus extends DurableObject {
    if(action==='register'){
     const role=body.role
     check(['teacher','student'].includes(role))
-    if(role==='teacher')check(this.env.TEACHER_CODE&&typeof body.code==='string'&&equal(await digest(body.code),await digest(this.env.TEACHER_CODE)),'Teacher invitation required',403)
-    const school=id(body.university_id)
-    check(one('SELECT id FROM universities WHERE id=?',school),'Select a university')
-    uid=one(q.register+' RETURNING id',field(body.name,100),mail,await hash(body.password,random()),role,school).id
+    const name=field(body.name,100),password=await hash(body.password,random())
+    uid=tx(()=>{
+     let school
+     if(body.university_id==='new'){
+      const college=field(body.college,140)
+      school=one(q.college,college)?.id??one(q.newCollege+' RETURNING id',college).id
+     }else school=id(body.university_id)
+     check(one('SELECT id FROM universities WHERE id=?',school),'Select a college or university')
+     return one(q.register+' RETURNING id',name,mail,password,role,school).id
+    })
    }else{
     const who=one(q.login,mail)
     const candidate=await hash(body.password,who?.password.split(':')[0]||random())
@@ -147,14 +158,25 @@ export class Campus extends DurableObject {
    const parent=config.parents[table]
    if(body.id){
     const ref=id(body.id)
-    if(body.remove===true)run('DELETE FROM '+table+' WHERE id=?',ref)
+    check(one(q.owner,table,ref)?.user_id===user.id,'Only the creator can edit this entry',403)
+    if(body.remove===true)tx(()=>{
+     run('DELETE FROM '+table+' WHERE id=?',ref)
+     run(q.release,table,ref)
+    })
     else run('UPDATE '+table+' SET name=? WHERE id=?',field(body.name,140),ref)
    }else{
     const values=[field(body.name,140)]
     let fields='name'
     if(parent){fields+=','+parent;values.push(id(body.parent))}
+    if(parent){
+     const school=table==='departments'?values[1]:one(table==='courses'?q.departmentScope:q.courseScope,values[1])?.university_id
+     check(school===user.university_id,'Choose your own college',403)
+    }
     if(table==='subjects'){fields+=',semester';values.push(id(body.semester));check(values[2]<=12)}
-    run('INSERT INTO '+table+'('+fields+') VALUES ('+values.map(()=>'?').join(',')+')',...values)
+    tx(()=>{
+     const row=one('INSERT INTO '+table+'('+fields+') VALUES ('+values.map(()=>'?').join(',')+') RETURNING id',...values)
+     run(q.claim,table,row.id,user.id)
+    })
    }
    return json({ok:true})
   }

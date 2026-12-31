@@ -5,10 +5,9 @@ import {randomUUID} from 'node:crypto'
 import {unstable_dev} from 'wrangler'
 
 test('EDU-SHARE student and teacher journeys', {timeout:120000},async t=>{
- const code=process.env.TEACHER_CODE||randomUUID()
  const endpoint=process.env.TEST_ORIGIN
  if(endpoint)assert.match(endpoint,/^http:\/\/127\.0\.0\.1:\d+$/)
- const worker=endpoint?null:await unstable_dev('worker.js',{local:true,port:0,ip:'127.0.0.1',persist:false,vars:{TEACHER_CODE:code},experimental:{disableExperimentalWarning:true},logLevel:'error'})
+ const worker=endpoint?null:await unstable_dev('worker.js',{local:true,port:0,ip:'127.0.0.1',persist:false,experimental:{disableExperimentalWarning:true},logLevel:'error'})
  t.after(async()=>{if(worker)await worker.stop()})
  const base=endpoint||'http://127.0.0.1:'+worker.port
  function client(){
@@ -30,22 +29,31 @@ test('EDU-SHARE student and teacher journeys', {timeout:120000},async t=>{
  for(const path of ["/project.sql","/db_connect.php","/queries.json"])assert.equal((await fetch(base+path)).status,404,path)
  const student=client(),teacher=client(),other=client()
  const account=role=>({name:'Test '+role,email:randomUUID()+'@example.org',password:randomUUID(),role,university_id:1})
- const learner=account('student'),staff={...account('teacher'),code}
+ const learner=account('student'),staff=account('teacher')
  assert.equal((await student('state')).user,null)
  await student('file?id=1',undefined,401)
  await student('register',learner,403,false)
- await teacher('register',{...staff,code:'wrong'},403)
+ assert.equal((await teacher('state')).teacherRegistration,true)
+ await teacher('register',{...staff,email:'invalid'},400)
+ const newcomer=client(),college='Campus '+randomUUID()
+ await newcomer('register',{...account('teacher'),university_id:'new',college})
+ const state=await newcomer('state')
+ assert.equal(state.universities.find(x=>x.name===college).id,state.user.university_id)
+ await newcomer('academic',{table:'departments',parent:1,name:'Other campus'},403)
+ await newcomer('academic',{table:'departments',parent:state.user.university_id,name:'Own campus'})
  await teacher('register',staff);await student('register',learner)
- await other('register',{...account('teacher'),code})
+ await other('register',account('teacher'))
  await student('register',learner,409)
  await student('academic',{table:'departments',name:'No'},403)
  const dept={table:'departments',name:randomUUID(),parent:1}
  await teacher('academic',dept)
  dept.id=(await teacher('state')).departments.find(d=>d.name===dept.name).id
+ await other('academic',{...dept,name:'Changed'},403)
+ await other('academic',{...dept,remove:true},403)
  await teacher('academic',{...dept,name:'Renamed'})
  assert.ok((await teacher('state')).departments.some(d=>d.name==='Renamed'))
  await teacher('academic',{...dept,remove:true})
- await teacher('academic',{table:'universities',id:1,remove:true},409)
+ await teacher('academic',{table:'universities',id:1,remove:true},403)
  assert.equal((await student('state')).teachers.length>=2,true)
  assert.equal((await student('favorite',{kind:'university',id:1})).saved,true)
  const data='Lecture notes '.repeat(40000)

@@ -48,8 +48,7 @@ function validFile(string $name,string $data):string{
     return preg_replace('/[^a-zA-Z0-9._ -]/','_',$name);
 }
 try{
-    $teacher=getenv('TEACHER_CODE')?:'';
-    if($path==='/health')respond(['service'=>'EDU-SHARE','version'=>2,'teacherRegistration'=>$teacher!=='']);
+    if($path==='/health')respond(['service'=>'EDU-SHARE','version'=>2,'teacherRegistration'=>true]);
     check(str_starts_with($path,'/api/'),'Not found',404);
     $action=substr($path,5);
     $db=database();
@@ -58,10 +57,10 @@ try{
     $user=run($q['auth'],$key,$now)->fetch();
     if($_SERVER['REQUEST_METHOD']==='GET'){
         if($action==='state'){
-            $state=['user'=>$user?:null,'universities'=>run($q['universities'])->fetchAll(),'teacherRegistration'=>$teacher!==''];
+            $state=['user'=>$user?:null,'universities'=>run($q['universities'])->fetchAll(),'teacherRegistration'=>true];
             if($user){
                 foreach(['subjects','courses','departments','teachers'] as $table)$state[$table]=run($q[$table])->fetchAll();
-                foreach(['schools','materials','notices'] as $table)$state[$table]=run($q[$table],$user['id'])->fetchAll();
+                foreach(['schools','materials','notices','owned'] as $table)$state[$table]=run($q[$table],$user['id'])->fetchAll();
                 $state['summary']=run($q['summary'])->fetch();
             }
             respond($state);
@@ -98,9 +97,21 @@ try{
         if($action==='register'){
             $role=$b['role']??'';
             check(in_array($role,['teacher','student'],true));
-            if($role==='teacher')check($teacher!==''&&is_string($b['code']??null)&&hash_equals($teacher,$b['code']),'Teacher invitation required',403);
-            run($q['register'],field($b['name']??'',100),$mail,password_hash($password,PASSWORD_DEFAULT),$role,num($b['university_id']??0));
+            $name=field($b['name']??'',100);
+            $hash=password_hash($password,PASSWORD_DEFAULT);
+            $db->beginTransaction();
+            if(($b['university_id']??null)==='new'){
+                $college=field($b['college']??'',140);
+                $school=run($q['college'],$college)->fetchColumn();
+                if(!$school){
+                    run($q['newCollege'],$college);
+                    $school=$db->lastInsertId();
+                }
+            }else $school=num($b['university_id']??0);
+            check(run('SELECT id FROM universities WHERE id=?',$school)->fetchColumn(),'Select a college or university');
+            run($q['register'],$name,$mail,$hash,$role,$school);
             $uid=$db->lastInsertId();
+            $db->commit();
         }else{
             $who=run($q['login'],$mail)->fetch();
             check($who&&password_verify($password,$who['password']),'Incorrect email or password',401);
@@ -134,14 +145,27 @@ try{
         $parent=$cfg['parents'][$table];
         if(!empty($b['id'])){
             $ref=num($b['id']);
-            if(($b['remove']??false)===true)run("DELETE FROM $table WHERE id=?",$ref);
+            $db->beginTransaction();
+            check(run($q['owner'].' FOR UPDATE',$table,$ref)->fetchColumn()===$uid,'Only the creator can edit this entry',403);
+            if(($b['remove']??false)===true){
+                run("DELETE FROM $table WHERE id=?",$ref);
+                run($q['release'],$table,$ref);
+            }
             else run("UPDATE $table SET name=? WHERE id=?",field($b['name']??'',140),$ref);
+            $db->commit();
         }else{
             $values=[field($b['name']??'',140)];$fields='name';
             if($parent){$fields.=','.$parent;$values[]=num($b['parent']??0);}
+            if($parent){
+                $school=$table==='departments'?$values[1]:run($q[$table==='courses'?'departmentScope':'courseScope'],$values[1])->fetchColumn();
+                check($school===$user['university_id'],'Choose your own college',403);
+            }
             if($table==='subjects'){$fields.=',semester';$values[]=num($b['semester']??0);check($values[2]<=12);}
             $marks=implode(',',array_fill(0,count($values),'?'));
+            $db->beginTransaction();
             run("INSERT INTO $table ($fields) VALUES ($marks)",...$values);
+            run($q['claim'],$table,$db->lastInsertId(),$uid);
+            $db->commit();
         }
         respond(['ok'=>true]);
     }

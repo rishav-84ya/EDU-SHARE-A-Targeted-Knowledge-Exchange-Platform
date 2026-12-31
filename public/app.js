@@ -30,14 +30,14 @@ const sizes=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB'
 const schoolName=id=>esc(data.universities.find(u=>u.id==id)?.name)
 function welcome(){
  return '<section class="hero"><div><span class="tag">The shared campus library</span><h1>One library.<br><em>Many campuses.</em></h1><p>Find lecture notes, past papers and reading lists shared by teachers across universities.</p><div class="row">'+link('register','Create an account &nbsp; →','btn primary')+link('login','Sign in','btn')+'</div></div>'+art+'</section><section class="steps">'+[
- ['Find your subject','Filter by university, department, course and semester.'],['Build a reading list','Save the files you need and follow a campus for new uploads.'],['Share a lesson','Invited teachers can publish materials for students across campuses.']
+ ['Find your subject','Filter by university, department, course and semester.'],['Build a reading list','Save the files you need and follow a campus for new uploads.'],['Share a lesson','Teachers can publish materials for students across campuses.']
  ].map(([h,p],i)=>'<div><h3><span>0'+(i+1)+'</span>'+h+'</h3><p>'+p+'</p></div>').join('')+'</section>'
 }
 function auth(){
  const signup=page==='register'
  return '<section class="auth"><div class="panel"><span class="tag">Campus access</span><h1>'+(signup?'Join the library':'Welcome back')+'</h1><form id="'+page+'">'+
- (signup?input('Full name','name','text','maxlength="100" autocomplete="name"')+select('University','university_id',data.universities)+
- '<label>Account type<select name="role"><option value="student">Student</option>'+(data.teacherRegistration?'<option value="teacher">Teacher</option>':'')+'</select></label><div id="invite"></div>':'')+
+ (signup?input('Full name','name','text','maxlength="100" autocomplete="name"')+select('College or university','university_id',[...data.universities,{id:'new',name:'My college is not listed'}])+'<div id="college-field" hidden></div>'+
+ '<label>Account type<select name="role"><option value="student">Student</option><option value="teacher">Teacher</option></select></label>':'')+
  input('Email','email','email','autocomplete="email" maxlength="190"')+input('Password · 10 or more characters','password','password','minlength="10" maxlength="72" autocomplete="'+(signup?'new':'current')+'-password"')+
  '<button type="submit">'+(signup?'Create account':'Sign in')+'</button><p>'+(signup?link('login','Already registered? Sign in'):link('register','Create an account'))+'</p></form></div>'+art+'</section>'
 }
@@ -89,10 +89,12 @@ function upload(){
  input('Files','files[]','file','multiple accept=".txt,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"')+'<small>PDF, text or Office documents. Up to 5 files, 10 MiB total. Only share materials you have permission to distribute. All signed-in users can access them.</small><button type="submit">Publish materials</button></form></div>'
 }
 function manage(){
- return '<div class="single"><h1>Academic catalog</h1><p>Changes affect the shared catalog. Add a university first, then its departments, courses and subjects.</p>'+tables.map((table,i)=>
- '<details '+(sessionStorage.catalog===table?'open':'')+'><summary>'+labels[i]+' · '+data[table].length+'</summary><form data-table="'+table+'">'+(i?select(labels[i-1],'parent',data[tables[i-1]].map(p=>({id:p.id,name:pathName(i-1,p)}))):'')+
+ const campus=[data.universities.filter(x=>x.id===user.university_id)]
+ for(let i=1;i<4;i++)campus.push(data[tables[i]].filter(x=>campus[i-1].some(p=>p.id===x[keys[i-1]])))
+ return '<div class="single"><h1>Academic catalog</h1><p>Add departments, courses and subjects for '+schoolName(user.university_id)+'. You can edit entries you created.</p>'+tables.map((table,i)=>
+ '<details '+(sessionStorage.catalog===table?'open':'')+'><summary>'+labels[i]+' · '+data[table].length+'</summary><form data-table="'+table+'">'+(i?select(labels[i-1],'parent',campus[i-1].map(p=>({id:p.id,name:pathName(i-1,p)}))):'')+
  (i===3?input('Semester','semester','number','min="1" max="12"'):'')+input('New '+labels[i].toLowerCase(),'name','text','maxlength="140"')+'<button type="submit">Add '+labels[i].toLowerCase()+'</button></form>'+
- data[table].map(item=>'<form class="edit" data-table="'+table+'" data-id="'+item.id+'">'+input(esc(pathName(i,item)),'name','text','maxlength="140" value="'+esc(item.name)+'"')+'<button type="submit">Rename</button>'+btn('remove','Remove',item.id,'danger')+'</form>').join('')+'</details>').join('')+'</div>'
+ data[table].filter(item=>data.owned.some(x=>x.kind===table&&x.item_id===item.id)).map(item=>'<form class="edit" data-table="'+table+'" data-id="'+item.id+'">'+input(esc(pathName(i,item)),'name','text','maxlength="140" value="'+esc(item.name)+'"')+'<button type="submit">Rename</button>'+btn('remove','Remove',item.id,'danger')+'</form>').join('')+'</details>').join('')+'</div>'
 }
 function render(){
  page=location.hash.slice(1)||'library'
@@ -123,7 +125,11 @@ main.oninput=({target})=>{
  if(target.name==='search'){filters.search=target.value;results()}
 }
 main.onchange=({target})=>{
- if(target.name==='role')$('#invite').innerHTML=target.value==='teacher'?input('Teacher invitation code','code','password','autocomplete="off"'):''
+ if(target.name==='university_id'&&target.form?.id==='register'){
+  const box=$('#college-field')
+  box.hidden=target.value!=='new'
+  box.innerHTML=box.hidden?'':input('College or university name','college','text','maxlength="140" autocomplete="organization"')
+ }
  if(target.closest('.filters')){
   filters[target.name]=target.value
   const i=keys.indexOf(target.name)

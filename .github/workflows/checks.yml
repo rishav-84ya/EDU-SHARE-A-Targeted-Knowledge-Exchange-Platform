@@ -47,7 +47,6 @@ jobs:
           php -l router.php
           php -l db_connect.php
           php -r '$db=new PDO(getenv("DB_DSN"),getenv("DB_USER"),getenv("DB_PASSWORD"));foreach(["project.sql","seed.sql"] as $f)$db->exec(file_get_contents($f));'
-          export TEACHER_CODE=$(openssl rand -hex 24)
           php -d upload_max_filesize=10M -d post_max_size=12M -S 127.0.0.1:8035 -t public router.php &
           trap 'kill $!' EXIT
           curl -fsS --retry 5 --retry-connrefused "$TEST_ORIGIN/health"
