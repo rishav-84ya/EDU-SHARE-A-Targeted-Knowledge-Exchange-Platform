@@ -1,0 +1,5 @@
+{
+ "parents":{"universities":null,"departments":"university_id","courses":"department_id","subjects":"course_id"},
+ "aliases":{"mainhome.php":"library","homepage.php":"library","dashboard.php":"dashboard","lib.php":"library","teacher_profile.php":"teachers","profile.php":"dashboard","upload.php":"upload","favorites.php":"saved","register.php":"register","login1.php":"login","manage_academics.php":"manage","admin.php":"manage"},
+ "types":{"pdf":"application/pdf","txt":"text/plain","doc":"application/msword","ppt":"application/vnd.ms-powerpoint","xls":"application/vnd.ms-excel","docx":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","xlsx":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","pptx":"application/vnd.openxmlformats-officedocument.presentationml.presentation"}
+}

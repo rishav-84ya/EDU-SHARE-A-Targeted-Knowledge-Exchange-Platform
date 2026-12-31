@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+*.log
+*.sqlite*
+uploads/
+dist/
+smoke.mjs

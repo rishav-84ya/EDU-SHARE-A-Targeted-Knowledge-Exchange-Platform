@@ -1,0 +1,54 @@
+name: EDU-SHARE checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node generate.mjs && git diff --exit-code -- project.sql sqlite.json
+      - run: node --check public/app.js && npm test && npm run check
+  php:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      db:
+        image: mariadb:11.8
+        env:
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+          MARIADB_DATABASE: edu
+          MARIADB_USER: edu
+          MARIADB_PASSWORD: temporary-ci-only
+        ports:
+          - 3306:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=15
+    env:
+      DB_DSN: mysql:host=127.0.0.1;dbname=edu;charset=utf8mb4
+      DB_USER: edu
+      DB_PASSWORD: temporary-ci-only
+      TEST_ORIGIN: http://127.0.0.1:8035
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql
+      - run: npm ci
+      - run: |
+          php -l router.php
+          php -l db_connect.php
+          php -r '$db=new PDO(getenv("DB_DSN"),getenv("DB_USER"),getenv("DB_PASSWORD"));foreach(["project.sql","seed.sql"] as $f)$db->exec(file_get_contents($f));'
+          export TEACHER_CODE=$(openssl rand -hex 24)
+          php -d upload_max_filesize=10M -d post_max_size=12M -S 127.0.0.1:8035 -t public router.php &
+          trap 'kill $!' EXIT
+          curl -fsS --retry 5 --retry-connrefused "$TEST_ORIGIN/health"
+          npm test

@@ -1,0 +1,20 @@
+{
+ "auth":"SELECT u.id,u.full_name,u.user_type,u.university_id FROM users u JOIN sessions s ON u.id=s.user_id WHERE s.token=? AND s.expires>?",
+ "universities":"SELECT id,name FROM universities ORDER BY name",
+ "departments":"SELECT * FROM departments ORDER BY name",
+ "courses":"SELECT * FROM courses ORDER BY name",
+ "subjects":"SELECT * FROM subjects ORDER BY name",
+ "teachers":"SELECT id,full_name,university_id FROM users WHERE user_type='teacher' ORDER BY full_name",
+ "schools":"SELECT university_id FROM university_favorites WHERE user_id=?",
+ "notices":"SELECT id,message FROM notices WHERE user_id=? ORDER BY id DESC LIMIT 10",
+ "notify":"INSERT INTO notices(user_id,message) SELECT user_id,? FROM university_favorites WHERE university_id=? AND user_id<>?",
+ "materials":"SELECT m.id,m.title,m.description,m.filename,m.upload_date,m.bytes,m.user_id,m.subject_id,s.name AS subject,s.semester,c.id AS course_id,c.name AS course,d.id AS department_id,d.name AS department,d.university_id,u.name AS university,a.full_name,CASE WHEN f.user_id IS NULL THEN 0 ELSE 1 END AS saved FROM materials m JOIN subjects s ON s.id=m.subject_id JOIN courses c ON c.id=s.course_id JOIN departments d ON d.id=c.department_id JOIN universities u ON u.id=d.university_id JOIN users a ON a.id=m.user_id LEFT JOIN material_favorites f ON f.material_id=m.id AND f.user_id=? ORDER BY m.id DESC",
+ "scope":"SELECT d.university_id FROM subjects s JOIN courses c ON c.id=s.course_id JOIN departments d ON d.id=c.department_id WHERE s.id=?",
+ "insert":"INSERT INTO materials(title,description,filename,bytes,upload_date,subject_id,user_id) VALUES (?,?,?,?,?,?,?)",
+ "chunks":"SELECT data FROM chunks WHERE material_id=? ORDER BY seq",
+ "remove":"DELETE FROM materials WHERE id=? AND user_id=?",
+ "register":"INSERT INTO users(full_name,gmail,password,user_type,university_id) VALUES (?,?,?,?,?)",
+ "login":"SELECT id,password FROM users WHERE gmail=?",
+ "session":"INSERT INTO sessions(token,user_id,expires) VALUES (?,?,?)",
+ "summary":"SELECT COUNT(*) AS total,COALESCE(SUM(bytes),0) AS bytes,COUNT(DISTINCT user_id) AS contributors FROM materials"
+}
